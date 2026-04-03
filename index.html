@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buddy Test 2026 | ChillForge</title>
+
+    <style>
+        :root { --orange: #ff7900; --dark: #0d1117; --card: #161b22; }
+        body { background: var(--dark); color: #c9d1d9; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .card { background: var(--card); padding: 25px; border-radius: 15px; border: 1px solid #30363d; width: 100%; max-width: 400px; box-sizing: border-box; }
+        h1 { color: var(--orange); margin-bottom: 10px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: var(--orange); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .q-box { text-align: left; background: #21262d; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .hidden { display: none; }
+        .sms-box { background: #261a1a; border-radius: 15px; padding: 15px; text-align: left; border: 1px solid #3d2b2b; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="creator-view" class="card">
+        <h1>Create Quiz</h1>
+        <p>Enter your name and answer 3 questions about yourself.</p>
+        <input type="text" id="c-name" placeholder="Your Name">
+        
+        <div class="q-box">
+            <label>1. What is my favorite football team?</label>
+            <input type="text" id="q1" placeholder="e.g. Al Nassr">
+        </div>
+        <div class="q-box">
+            <label>2. What is my favorite game?</label>
+            <input type="text" id="q2" placeholder="e.g. MK11">
+        </div>
+        <div class="q-box">
+            <label>3. What is my favorite food?</label>
+            <input type="text" id="q3" placeholder="e.g. Jollof Rice">
+        </div>
+        
+        <button onclick="generateQuiz()">Generate My Link</button>
+    </div>
+
+    <div id="share-view" class="card hidden">
+        <h1>Link Ready! 🚀</h1>
+        <p>Send this to your friends. When they finish, they get the 2GB prank!</p>
+        <input type="text" id="final-link" readonly>
+        <button onclick="copyLink()">Copy WhatsApp Link</button>
+    </div>
+
+    <div id="friend-view" class="card hidden">
+        <h1 id="friend-title">Buddy Test</h1>
+        <input type="text" id="f-name" placeholder="Enter Your Name">
+        <div id="quiz-container"></div>
+        <button onclick="checkAnswers()">Check My Score</button>
+    </div>
+
+    <div id="prank-view" class="card hidden">
+        <div class="sms-box">
+            <p style="color: #ffffff; font-size: 14px; margin: 0;">
+                You benefit from a 2 Mbps internet package valid for 3 Day . This package was offered to you by 
+                <span style="text-decoration: underline;">23276760355</span>. Orange thanks you for your loyalty
+            </p>
+        </div>
+        <h2 style="color: var(--orange);">CHILLFORGE'S APRIL FOOL'S!</h2>
+        <p id="score-text"></p>
+        <button onclick="window.location.href=window.location.pathname">Create My Own Quiz</button>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const data = urlParams.get('data');
+
+        if (data) {
+            try {
+                const decoded = JSON.parse(atob(data));
+                document.getElementById('creator-view').classList.add('hidden');
+                document.getElementById('friend-view').classList.remove('hidden');
+                document.getElementById('friend-title').innerText = "How well do you know " + decoded.name + "?";
+                
+                const container = document.getElementById('quiz-container');
+                decoded.questions.forEach((q, i) => {
+                    container.innerHTML += `<div class="q-box"><label>${q}</label><input type="text" id="ans${i}" placeholder="Guess..."></div>`;
+                });
+            } catch(e) { console.error("Error decoding quiz data"); }
+        }
+
+        function generateQuiz() {
+            const name = document.getElementById('c-name').value;
+            const answers = [
+                document.getElementById('q1').value,
+                document.getElementById('q2').value,
+                document.getElementById('q3').value
+            ];
+            
+            if(!name || answers.includes("")) return alert("Please fill everything!");
+
+            const quizData = {
+                name: name,
+                questions: ["Favorite team?", "Favorite game?", "Favorite food?"],
+                answers: answers
+            };
+
+            const encoded = btoa(JSON.stringify(quizData));
+            const link = window.location.href.split('?')[0] + "?data=" + encoded;
+            
+            document.getElementById('creator-view').classList.add('hidden');
+            document.getElementById('share-view').classList.remove('hidden');
+            document.getElementById('final-link').value = link;
+        }
+
+        function checkAnswers() {
+            const decoded = JSON.parse(atob(data));
+            let score = 0;
+            for(let i=0; i<3; i++) {
+                if(document.getElementById('ans'+i).value.toLowerCase().trim() === decoded.answers[i].toLowerCase().trim()) score++;
+            }
+            
+            document.getElementById('friend-view').classList.add('hidden');
+            document.getElementById('prank-view').classList.remove('hidden');
+            document.getElementById('score-text').innerText = "You scored " + score + "/3!";
+        }
+
+        function copyLink() {
+            const copyText = document.getElementById("final-link");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); 
+            document.execCommand("copy");
+            alert("Copied! Now paste it on WhatsApp.");
+        }
+    </script>
+
+    <!-- MONETIZATION SCRIPTS -->
+    <!-- Adsterra Social Bar -->
+    <script src="https://pl29053506.profitablecpmratenetwork.com/05/47/16/0547160eadcb219e5e5ec3d5eb34688c.js"></script>
+    
+    <!-- Adsterra Popunder -->
+    <script src="https://pl29053507.profitablecpmratenetwork.com/8c/e9/f9/8ce9f974fbfd00509de46123780f6e9a.js"></script>
+
+</body>
+</html>
